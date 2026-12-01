@@ -1,0 +1,20 @@
+# Oppdatereren: bare index.php kan åpnes (webhooken og statussiden). lib/, tilstand/ og sikkerhetskopier/ er sperret
+# her og i en egen .htaccess i hver mappe (tilstand/ og sikkerhetskopier/ får den når de lages).
+Options -Indexes
+DirectoryIndex index.php
+
+<IfModule mod_authz_core.c>
+  <FilesMatch "^(?!index\.php$).">
+    Require all denied
+  </FilesMatch>
+</IfModule>
+<IfModule !mod_authz_core.c>
+  <FilesMatch "^(?!index\.php$).">
+    Order allow,deny
+    Deny from all
+  </FilesMatch>
+</IfModule>
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^(lib|tilstand|sikkerhetskopier)(/|$) - [F,L]
+</IfModule>
