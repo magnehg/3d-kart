@@ -104,15 +104,16 @@ kart.magnehg.no/
 
 ## Gi ut en ny versjon
 
-I `magnehg/stokkoykartet`, når versjonen i `api.php` (`KART4_VERSJON`), `index.html` (`#opphav`) og `ENDRINGER.md`
-(`## X.Y`) er den samme:
+I `magnehg/stokkoykartet`: sett en ny versjon i `api.php` (`KART4_VERSJON`) og `index.html` (`#opphav`), skriv avsnittet
+`## X.Y` i `ENDRINGER.md` og push til `main`. Actionen *Utgivelse* ser at versjonen ikke har en tagg, lager taggen `vX.Y`
+og utgivelsen. Pusher uten ny versjon gir ingen utgivelse. Taggen kan også pushes for hånd:
 
 ```
 git tag v0.23
 git push origin v0.23
 ```
 
-eller kjør actionen *Utgivelse* under Actions med versjonen. Når actionen er ferdig og utgivelsen er publisert, legges
+eller kjør actionen *Utgivelse* under Actions med versjonen og «Lag taggen». Når actionen er ferdig og utgivelsen er publisert, legges
 den ut i løpet av noen sekunder. Resultatet står på `https://kart.magnehg.no/oppdatering/` (siste versjon, tidspunkt og
 resultat) og i `oppdatering/tilstand/logg.txt` på webhotellet. Under *Recent Deliveries* for webhooken skal svaret være
 202 (`Mottatt.`); selve jobben kjøres etter svaret, så feil i den står bare i loggen og på statussiden. Viser
