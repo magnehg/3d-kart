@@ -80,6 +80,62 @@ function opp_les_nokkelfil(string $fil): array
 }
 
 /**
+ * Et hint om hvor i en ugyldig JSON feilen trolig står (linjenummer i filen), uten å vise noe av innholdet: manglende
+ * komma, komma for mye, klammer som ikke stemmer og typografiske anførselstegn. $forsteLinje er linjenummeret til
+ * den første linjen i $json. Null når ingenting av dette finnes.
+ */
+function opp_json_hint(string $json, int $forsteLinje = 1): ?string
+{
+    $linje = $forsteLinje;
+    $iStreng = false;
+    $escape = false;
+    $forrige = '';      // siste tegn utenfor strenger som ikke er mellomrom: " (slutt på streng), { } [ ] , : eller v (tall, true …)
+    $stabel = [];
+    $n = strlen($json);
+    for ($i = 0; $i < $n; $i++) {
+        $c = $json[$i];
+        if ($c === "\n") $linje++;
+        if ($iStreng) {
+            if ($escape) { $escape = false; continue; }
+            if ($c === '\\') { $escape = true; continue; }
+            if ($c === '"') { $iStreng = false; $forrige = '"'; }
+            elseif ($c === "\n") return "Linje " . ($linje - 1) . ': en tekst mangler " på slutten.';
+            continue;
+        }
+        if (ctype_space($c)) continue;
+        if (substr($json, $i, 3) === "\u{201C}" || substr($json, $i, 3) === "\u{201D}" || substr($json, $i, 3) === "\u{2018}" || substr($json, $i, 3) === "\u{2019}") {
+            return "Linje $linje: typografiske anførselstegn (“ ” eller ‘ ’). Bruk vanlige \" i stedet.";
+        }
+        $verdiSlutt = in_array($forrige, ['"', '}', ']', 'v'], true);
+        if ($c === '"') {
+            if ($verdiSlutt) return "Linje $linje: det mangler et komma før denne linjen (eller tidligere på den).";
+            $iStreng = true;
+            continue;
+        }
+        if ($c === '{' || $c === '[') {
+            if ($verdiSlutt) return "Linje $linje: det mangler et komma før denne linjen (eller tidligere på den).";
+            $stabel[] = $c;
+            $forrige = $c;
+            continue;
+        }
+        if ($c === '}' || $c === ']') {
+            if ($forrige === ',') return "Linje $linje: komma for mye foran $c (det skal ikke være komma etter det siste i en blokk).";
+            $apen = array_pop($stabel);
+            if ($apen === null) return "Linje $linje: en $c for mye (eller en { mangler tidligere).";
+            if (($apen === '{') !== ($c === '}')) return "Linje $linje: $c lukker en " . $apen . ' som skulle vært lukket med ' . ($apen === '{' ? '}' : ']') . '.';
+            $forrige = $c;
+            continue;
+        }
+        if ($c === ',' || $c === ':') { $forrige = $c; continue; }
+        if ($verdiSlutt && $forrige !== 'v') return "Linje $linje: det mangler et komma før denne linjen (eller tidligere på den).";
+        $forrige = 'v';
+    }
+    if ($iStreng) return 'En tekst mangler " på slutten.';
+    if ($stabel) return 'Det mangler ' . count($stabel) . ' lukkende } eller ] på slutten.';
+    return null;
+}
+
+/**
  * Hva som er galt med oppsettet, til statussiden, eller null når det er i orden. Sier aldri noe om verdiene, bare
  * hva som mangler eller er ugyldig.
  */
@@ -96,7 +152,8 @@ function opp_oppsett_feil(): ?string
     $d = json_decode($json, true);
     if (!is_array($d)) {
         $feil = json_last_error() === JSON_ERROR_NONE ? 'ikke et JSON-objekt' : json_last_error_msg();
-        return "JSON-en i kart-nokler.php (alt under første linje) er ugyldig: $feil. Sjekk kommaene og klammene { }.";
+        $hint = opp_json_hint($json, 2);
+        return "JSON-en i kart-nokler.php (alt under første linje) er ugyldig: $feil. " . ($hint ?? 'Sjekk kommaene og klammene { }.');
     }
     if (!array_key_exists('kart_oppdatering', $d)) return 'kart-nokler.php mangler nøkkelen «kart_oppdatering» på øverste nivå (ved siden av de andre nøklene, ikke inne i en av dem).';
     $k = $d['kart_oppdatering'];
