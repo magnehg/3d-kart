@@ -71,7 +71,7 @@ kart.magnehg.no/
        "hemmelighet": "<hemmeligheten fra punkt 2>",
        "github_token": "<tokenet fra punkt 3>",
        "repo": "magnehg/stokkoykartet",
-       "omrader": ["stoksund", "halten", "trondheim"],
+       "omrader": ["stoksund", "halten", "trondheim", "trondelag"],
        "forside": true
      }
    }

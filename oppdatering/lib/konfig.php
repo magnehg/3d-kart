@@ -6,7 +6,7 @@
  * «kart_oppdatering» (første linje i filen er en PHP-sperre, resten er JSON, samme format som kart_nokkelfil() i kartene):
  *
  *   {"kart_oppdatering": {"hemmelighet": "...", "github_token": "...", "repo": "magnehg/stokkoykartet",
- *                         "omrader": ["stoksund", "halten", "trondheim"], "forside": true}}
+ *                         "omrader": ["stoksund", "halten", "trondheim", "trondelag"], "forside": true}}
  *
  * «hemmelighet» (webhooken) må fylles ut, med minst MIN_HEMMELIGHET tegn; resten har standardverdier. Bare for testing: «github_url» (et etterlignet
  * GitHub-API, som github.url i Paragrafkarusellen) og «las_vent» (sekunder å vente på låsen).
@@ -20,7 +20,7 @@ date_default_timezone_set('Europe/Oslo'); // loggen og statussiden i norsk tid
 
 const GITHUB_API = 'https://api.github.com';
 const STANDARD_REPO = 'magnehg/stokkoykartet';
-const STANDARD_OMRADER = ['stoksund', 'halten', 'trondheim'];
+const STANDARD_OMRADER = ['stoksund', 'halten', 'trondheim', 'trondelag'];
 const LAS_VENT = 300;           // sekunder en ny oppdatering venter på at en annen blir ferdig
 const BEHOLD_KOPIER = 3;        // sikkerhetskopier per område (og av forsiden)
 const MAKS_ZIP = 300 * 1024 * 1024;        // største zipfil som lastes ned
