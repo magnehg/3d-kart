@@ -92,7 +92,7 @@ kart.magnehg.no/
    - Active: på
 
    GitHub sender en *ping* med en gang; under *Recent Deliveries* skal den ha svaret 200 og `OK`.
-6. Åpne `https://kart.magnehg.no/oppdatering/` i nettleseren: siden viser «Ingen oppdatering ennå».
+6. Åpne `https://kart.magnehg.no/oppdatering/` i nettleseren: «Oppsett» skal være «I orden» (ellers står det hva som mangler eller er galt i `kart-nokler.php`, uten verdiene), og resultatet «Ingen oppdatering ennå».
 7. **Slå på *Immutable releases*** i `magnehg/stokkoykartet` → Settings → General → Releases. Da kan vedleggene ikke
    byttes ut etter at utgivelsen er publisert. `sjekksummer-X.Y.txt` ligger i den samme utgivelsen som zipene og verner
    bare mot feil under overføringen; sjekksummen GitHub oppgir per vedlegg (`digest`), er det oppdatereren også sjekker,

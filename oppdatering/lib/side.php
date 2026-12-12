@@ -1,6 +1,7 @@
 <?php
 /**
- * GET-siden: siste versjon, tidspunkt og resultat. Ingen stier, ingen nøkler, ingen feilmeldinger.
+ * GET-siden: oppsettet (i orden, eller hva som mangler i kart-nokler.php), siste versjon, tidspunkt og resultat.
+ * Ingen stier, ingen nøkler og ingen verdier fra konfigurasjonen.
  */
 declare(strict_types=1);
 
@@ -16,7 +17,7 @@ const OPP_RESULTATER = [
 ];
 
 /** $s er status.json, $installerte [område eller «forsiden» => versjon eller null] fra opp_installerte(). */
-function opp_statusside(array $s, array $installerte = []): string
+function opp_statusside(array $s, array $installerte = [], ?string $oppsett = null): string
 {
     $h = fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
     $tid = isset($s['tid']) && ($t = strtotime((string) $s['tid'])) ? date('j.n.Y \k\l. H.i', $t) : '–';
@@ -30,6 +31,7 @@ function opp_statusside(array $s, array $installerte = []): string
         $installert = implode(', ', array_map(fn ($n, $v) => "$n " . ($v ?? '–'), array_keys($installerte), $installerte));
     }
     $rader = [
+        'Oppsett' => $oppsett ?? 'I orden',
         'Installert versjon' => $installert,
         'Siste utgivelse' => $s['versjon'] ?? '–',
         'Tidspunkt' => $tid,

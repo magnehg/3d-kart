@@ -374,10 +374,33 @@ sjekk(bilde($WEB) === $for && api_kall() === 0, 'feil signatur endrer ingenting 
 skriv_konfig(['hemmelighet' => null]);
 [$kode] = http('POST', '/oppdatering/', $kropp, hoder('release', $kropp, 'sig-6', ''));
 sjekk($kode === 503, "uten hemmelighet i konfigurasjonen: 503, ingen signatur godtas ($kode)");
+[, $side] = http('GET', '/oppdatering/', '');
+sjekk(str_contains($side, '«hemmelighet» mangler'), 'statussiden sier at hemmeligheten mangler');
 skriv_konfig(['hemmelighet' => 'kort-hemmelighet']);
 [$kode] = http('POST', '/oppdatering/', $kropp, hoder('release', $kropp, 'sig-7', 'kort-hemmelighet'));
 sjekk($kode === 503, "for kort hemmelighet i konfigurasjonen: 503 ($kode)");
+[, $side] = http('GET', '/oppdatering/', '');
+sjekk(str_contains($side, 'for kort') && !str_contains($side, 'kort-hemmelighet'), 'statussiden sier at hemmeligheten er for kort, uten å vise den');
+skriv_konfig(['github_token' => null]);
+[, $side] = http('GET', '/oppdatering/', '');
+sjekk(str_contains($side, '«github_token» mangler'), 'statussiden sier at tokenet mangler');
+// Feilen fra brukeren 12.12.2026: manglende komma og kart_oppdatering som ikke er lukket
 skriv_konfig();
+$ok = file_get_contents("$WEB/kart-nokler.php");
+file_put_contents("$WEB/kart-nokler.php", "<?php http_response_code(404); exit; // Nøkler\n\n{\n \"kart_oppdatering\": {\n  \"hemmelighet\": \"" . $HEMMELIGHET . "\"\n  \"github_token\": \"x\"\n \"barentswatch_ais\": {}}\n}\n");
+[$kode] = http('POST', '/oppdatering/', $kropp, hoder('release', $kropp, 'sig-7b'));
+[, $side] = http('GET', '/oppdatering/', '');
+sjekk($kode === 503 && str_contains($side, 'er ugyldig') && !str_contains($side, $HEMMELIGHET), "ugyldig JSON: 503 og statussiden sier at JSON-en er ugyldig ($kode)");
+file_put_contents("$WEB/kart-nokler.php", "<?php http_response_code(404); exit; ?>\n{\"barentswatch_ais\": {\"kart_oppdatering\": {}}}\n");
+[, $side] = http('GET', '/oppdatering/', '');
+sjekk(str_contains($side, 'mangler nøkkelen «kart_oppdatering» på øverste nivå'), 'statussiden sier at kart_oppdatering ikke står på øverste nivå');
+file_put_contents("$WEB/kart-nokler.php", $ok);
+file_put_contents("$WEB/kart-nokler.php", "<?php http_response_code(404); exit; ?>\n\xEF\xBB\xBF" . substr($ok, strpos($ok, "\n") + 1));
+[, $side] = http('GET', '/oppdatering/', '');
+sjekk(str_contains($side, 'I orden'), 'BOM foran JSON-en godtas');
+skriv_konfig();
+[, $side] = http('GET', '/oppdatering/', '');
+sjekk(str_contains($side, 'I orden') && !str_contains($side, $HEMMELIGHET) && !str_contains($side, $TOKEN), 'statussiden sier «I orden» og viser ingen nøkler');
 [$kode] = http('PUT', '/oppdatering/', '');
 sjekk($kode === 405, "PUT: 405 ($kode)");
 

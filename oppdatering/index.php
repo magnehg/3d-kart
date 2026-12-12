@@ -54,7 +54,7 @@ $metode = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 if ($metode === 'GET' || $metode === 'HEAD') {
     header('Content-Type: text/html; charset=utf-8');
     header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'");
-    echo opp_statusside(opp_les_json('status'), opp_installerte(opp_konfig()));
+    echo opp_statusside(opp_les_json('status'), opp_installerte(opp_konfig()), opp_oppsett_feil());
     exit;
 }
 if ($metode !== 'POST') {

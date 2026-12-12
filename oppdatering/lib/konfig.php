@@ -73,8 +73,40 @@ function opp_les_nokkelfil(string $fil): array
     if (!is_file($fil)) return [];
     $t = (string) @file_get_contents($fil);
     $p = strpos($t, "\n");
-    $d = $p === false ? null : json_decode(substr($t, $p + 1), true);
+    $json = $p === false ? '' : substr($t, $p + 1);
+    if (str_starts_with($json, "\xEF\xBB\xBF")) $json = substr($json, 3);
+    $d = $p === false ? null : json_decode($json, true);
     return is_array($d) ? $d : [];
+}
+
+/**
+ * Hva som er galt med oppsettet, til statussiden, eller null når det er i orden. Sier aldri noe om verdiene, bare
+ * hva som mangler eller er ugyldig.
+ */
+function opp_oppsett_feil(): ?string
+{
+    $fil = opp_webrot() . '/kart-nokler.php';
+    if (!is_file($fil)) return 'Finner ikke kart-nokler.php i rota på nettstedet (ved siden av oppdatering/).';
+    $t = @file_get_contents($fil);
+    if ($t === false) return 'kart-nokler.php kan ikke leses (sjekk tillatelsene på filen).';
+    $p = strpos($t, "\n");
+    if ($p === false) return 'kart-nokler.php har bare én linje: første linje skal være PHP-sperren, og JSON-en skal stå under den.';
+    $json = substr($t, $p + 1);
+    if (str_starts_with($json, "\xEF\xBB\xBF")) $json = substr($json, 3);
+    $d = json_decode($json, true);
+    if (!is_array($d)) {
+        $feil = json_last_error() === JSON_ERROR_NONE ? 'ikke et JSON-objekt' : json_last_error_msg();
+        return "JSON-en i kart-nokler.php (alt under første linje) er ugyldig: $feil. Sjekk kommaene og klammene { }.";
+    }
+    if (!array_key_exists('kart_oppdatering', $d)) return 'kart-nokler.php mangler nøkkelen «kart_oppdatering» på øverste nivå (ved siden av de andre nøklene, ikke inne i en av dem).';
+    $k = $d['kart_oppdatering'];
+    if (!is_array($k)) return '«kart_oppdatering» i kart-nokler.php skal være et objekt { … }.';
+    $h = $k['hemmelighet'] ?? null;
+    if (!is_string($h) || trim($h) === '') return '«hemmelighet» mangler under «kart_oppdatering».';
+    if (strlen(trim($h)) < MIN_HEMMELIGHET) return '«hemmelighet» er for kort: den må ha minst ' . MIN_HEMMELIGHET . ' tegn.';
+    $g = $k['github_token'] ?? null;
+    if (!is_string($g) || trim($g) === '') return '«github_token» mangler under «kart_oppdatering».';
+    return null;
 }
 
 /**
