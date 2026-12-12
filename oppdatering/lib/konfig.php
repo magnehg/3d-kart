@@ -20,7 +20,7 @@ date_default_timezone_set('Europe/Oslo'); // loggen og statussiden i norsk tid
 
 const GITHUB_API = 'https://api.github.com';
 const STANDARD_REPO = 'magnehg/stokkoykartet';
-const STANDARD_OMRADER = ['stoksund', 'halten', 'trondheim', 'trondelag'];
+const STANDARD_OMRADER = ['stoksund', 'halten', 'trondheim', 'trondelag', 'norge'];
 const LAS_VENT = 300;           // sekunder en ny oppdatering venter på at en annen blir ferdig
 const BEHOLD_KOPIER = 3;        // sikkerhetskopier per område (og av forsiden)
 const MAKS_ZIP = 300 * 1024 * 1024;        // største zipfil som lastes ned
