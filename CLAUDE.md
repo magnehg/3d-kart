@@ -8,8 +8,9 @@ Repoet er offentlig.
 - Skriv alt på norsk bokmål, både koden, kommentarene, dokumentasjonen og samtalen.
 - Ingen hemmeligheter i kode, git, logger, svar eller minne. Hemmeligheten til webhooken og GitHub-tokenet står bare i
   `kart.magnehg.no/kart-nokler.php` under `kart_oppdatering`, og den fyller brukeren ut selv. Spør ikke etter dem.
-- Ikke kontakt kart.magnehg.no, GitHub-API-et for `magnehg/stokkoykartet` eller andre produksjonssystemer. Ikke prøv å
-  omgå One.com sin beskyttelse.
+- Ikke kontakt kart.magnehg.no eller andre produksjonssystemer, med ett unntak (brukeren 12.12.2026): etter en utgivelse
+  kan statussiden https://kart.magnehg.no/oppdatering/ leses med én GET for å se at den er lagt ut. Aldri POST til
+  webhooken, og ikke prøv å omgå One.com sin beskyttelse.
 - Kontrakten med utgivelsen i stokkoykartet (`.github/workflows/utgivelse.yml`): taggen `vX.Y`, vedleggene
   `stoksund-X.Y.zip`, `halten-X.Y.zip` (mappen for området øverst), `forside-X.Y.html` og `sjekksummer-X.Y.txt`
   (sha256sum-format). Endres den, må begge repoene endres sammen.
