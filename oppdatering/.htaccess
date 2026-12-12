@@ -1,20 +1,12 @@
-# Oppdatereren: bare index.php kan åpnes (webhooken og statussiden). lib/, tilstand/ og sikkerhetskopier/ er sperret
-# her og i en egen .htaccess i hver mappe (tilstand/ og sikkerhetskopier/ får den når de lages).
+# Oppdatereren: bare index.php (og mappen selv, som viser index.php) kan åpnes: webhooken og statussiden.
+# lib/, tilstand/ og sikkerhetskopier/ er i tillegg sperret av en egen .htaccess i hver mappe (tilstand/ og
+# sikkerhetskopier/ får den når de lages), så de er sperret også uten mod_rewrite.
+# Ikke bruk FilesMatch med «alt unntatt index.php» her: på noen webhotell gjelder den også selve mappen, og da gir
+# /oppdatering/ 403.
 Options -Indexes
 DirectoryIndex index.php
 
-<IfModule mod_authz_core.c>
-  <FilesMatch "^(?!index\.php$).">
-    Require all denied
-  </FilesMatch>
-</IfModule>
-<IfModule !mod_authz_core.c>
-  <FilesMatch "^(?!index\.php$).">
-    Order allow,deny
-    Deny from all
-  </FilesMatch>
-</IfModule>
 <IfModule mod_rewrite.c>
   RewriteEngine On
-  RewriteRule ^(lib|tilstand|sikkerhetskopier)(/|$) - [F,L]
+  RewriteRule !^(index\.php)?$ - [F,L]
 </IfModule>
